@@ -18,8 +18,8 @@ using NaiWa.powers;
 namespace NaiWa.cards;
 
 /// <summary>
-/// 呐喊 - 1费罕见攻击。大笑牌。造成8点伤害。本场战斗中每打出过一张大笑牌，额外造成3（4）点伤害。
-/// 模仿原版 Supermassive：读 CombatHistory（序列化进存档），SL 后数据不丢失。
+/// 呐喊 - 每有一名生物实际大笑一次，额外造成3（4）点伤害。
+/// 隐藏大笑 Power 保存战斗计数，包含蒙奶丽莎等非大笑牌来源。
 /// </summary>
 public sealed class NaiWaNahan : CardModel
 {
@@ -29,7 +29,7 @@ public sealed class NaiWaNahan : CardModel
         new ExtraDamageVar(3m),
         new CalculatedDamageVar(ValueProp.Move).WithMultiplier(
             (CardModel card, Creature? _) =>
-                CombatManager.Instance.History.Entries.OfType<CardPlayFinishedEntry>().Count(e => NaiWaKeywords.IsLaughCard(e.CardPlay.Card))),
+                LaughTracker.GetLaughCount(card.CombatState)),
     };
 
     

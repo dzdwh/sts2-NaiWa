@@ -39,7 +39,11 @@ public sealed class NaiWaLionTankPower : NaiWaMinionPowerBase
             p.IsAlive && p != base.Owner && p.PetOwner == ownerPlayer && p.Monster is MinionModel);
 
         // 前提：消耗1点最大生命值（只扣一次）
+#if STS2_0113
+        await CreatureCmd.LoseMaxHp(ctx, base.Owner, 1, null);
+#else
         await CreatureCmd.LoseMaxHp(ctx, base.Owner, 1, isFromCard: false);
+#endif
         if (!base.Owner.IsAlive) return; // 消耗致死则不再造成伤害
 
         var rng = base.Owner.CombatState.RunState.Rng.CombatCardSelection;

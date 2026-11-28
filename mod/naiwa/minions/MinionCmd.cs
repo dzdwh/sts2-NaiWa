@@ -168,7 +168,11 @@ public static class MinionCmd
         await CreatureCmd.SetMaxHp(corpse, reviveHp);
         await CreatureCmd.Heal(corpse, reviveHp); // 死→活：触发 Revived 事件 + StartReviveAnim + AnimEnableUi
         NaiWaNaiNu.RefreshCostVisuals(player); // 自动复活不经过 FireOnMinionSummoned，也需要刷新减费。
+#if STS2_0113
+        NCombatRoom.Instance?.GetCreatureNode(corpse)?.SetIsInteractable(true, true);
+#else
         NCombatRoom.Instance?.SetCreatureIsInteractable(corpse, true); // 恢复血条可见/可悬停
+#endif
         MinionLayout.Apply(corpse);
         // 奶鲸复活不经过 OnSummon：补回 TankPower，否则吞下/变大/下回合死亡逻辑失效
         if (corpse.Monster is NaiWaJingMinion)

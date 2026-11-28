@@ -13,7 +13,11 @@ public sealed class NaiWaLaughterEpoch : EpochModel
 
     public override string Id => EpochId;
     public override EpochEra Era => EpochEra.Invitation2;
+#if STS2_0113
+    public override int EraPosition => 4;
+#else
     public override int EraPosition => 3;
+#endif
     public override string StoryId => "NaiWa";
     public static List<CardModel> Cards => [ModelDb.Card<cards.NaiWaZiYouYinDaoNaiWa>()];
 

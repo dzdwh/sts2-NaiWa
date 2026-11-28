@@ -11,7 +11,9 @@ public abstract class MinionModel : MonsterModel
 {
     public override string DeathSfx => "event:/sfx/characters/osty/osty_die";
     public override bool HasDeathSfx => true;
+#if !STS2_0113
     public override bool IsHealthBarVisible => base.Creature?.IsAlive ?? true;
+#endif
     public MinionPosition Position { get; internal set; }
 
     /// <summary>本次召唤随机出的站位偏移（相对主人节点），由 MinionLayout 首次 Apply 时生成并缓存，避免布局重算时跳位。</summary>

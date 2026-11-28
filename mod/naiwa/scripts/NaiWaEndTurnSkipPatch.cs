@@ -1,4 +1,5 @@
 #if !TOOLS
+using System.Collections.Generic;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Context;
@@ -17,9 +18,13 @@ namespace NaiWa.scripts;
 [HarmonyPatch(typeof(Hook), nameof(Hook.AfterPlayerTurnStart))]
 public class NaiWaEndTurnSkipCleanupPatch
 {
+    // UI recovery only; never used to decide whether a player may act.
+    internal static readonly HashSet<Player> PendingVisualRecovery = new();
+
     static void Prefix(Player player)
     {
-        NaiWaTangFenPower.SkippedPlayers.Remove(player);
+        if (NaiWaTangFenPower.SkippedPlayers.Remove(player))
+            PendingVisualRecovery.Add(player);
     }
 }
 
@@ -49,6 +54,11 @@ public class NaiWaEndTurnSkipGuardPatch
 [HarmonyPatch(typeof(NEndTurnButton), "OnTurnStarted")]
 public class NaiWaEndTurnSkipVisualPatch
 {
+    internal static bool TryConsumeRecovery(Player? player, bool ready, bool enabled)
+    {
+        if (player == null || ready || !enabled || NaiWaTangFenPower.SkippedPlayers.Contains(player)) return false;
+        return NaiWaEndTurnSkipCleanupPatch.PendingVisualRecovery.Remove(player);
+    }
     /// <summary>
     /// 被糖分强制跳过时，PlayerCmd.EndTurn 已经通过原版 PlayerEndedTurn 事件禁用了按钮。
     /// 这里阻止随后到达的 OnTurnStarted 再启动滑入动画；不要直接改 _state，否则状态与
@@ -60,5 +70,26 @@ public class NaiWaEndTurnSkipVisualPatch
         var me = LocalContext.GetMe(CombatManager.Instance?.DebugOnlyGetState());
         return me == null || !NaiWaTangFenPower.SkippedPlayers.Contains(me);
     }
+
+    static void Postfix(NEndTurnButton __instance, CombatState state)
+    {
+        if (state.CurrentSide != CombatSide.Player || !CombatManager.Instance.IsInProgress) return;
+        var me = LocalContext.GetMe(state);
+        if (me == null) return;
+        // Hidden -> Disabled can occur before TurnStarted while the button's exit tween
+        // is still running. Vanilla Disabled -> Enabled does not call AnimIn.
+        // Only repair a normal, enabled turn after OUR forced skip; preserve selection/
+        // overlay gating and do not write the private state enum directly.
+        bool enabled = AccessTools.Field(typeof(NEndTurnButton), "_state").GetValue(__instance)?.ToString() == "Enabled";
+        if (!TryConsumeRecovery(me, CombatManager.Instance.IsPlayerReadyToEndTurn(me), enabled)) return;
+        AccessTools.Method(typeof(NEndTurnButton), "AnimIn").Invoke(__instance, null);
+        __instance.RefreshEnabled();
+    }
+}
+
+[HarmonyPatch(typeof(NEndTurnButton), nameof(NEndTurnButton.OnCombatEnded))]
+public class NaiWaEndTurnSkipRecoveryCleanupPatch
+{
+    static void Postfix() => NaiWaEndTurnSkipCleanupPatch.PendingVisualRecovery.Clear();
 }
 #endif

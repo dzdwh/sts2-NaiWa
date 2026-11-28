@@ -5,9 +5,9 @@
     <LangVersion>13.0</LangVersion>
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <RitsuLibRoot Condition="'$(RitsuLibRoot)' == ''">$(MSBuildProjectDirectory)\..\..\dependencies\RitsuLib</RitsuLibRoot>
-    <RitsuLibGameVersion Condition="'$(RitsuLibGameVersion)' == ''">0.111.0</RitsuLibGameVersion>
-    <Sts2DataDir Condition="'$(Sts2DataDir)' == ''">$(MSBuildProjectDirectory)\..\..\dependencies\0.111.0</Sts2DataDir>
+    <Sts2CompatVersion Condition="'$(Sts2CompatVersion)' == ''">0.113.0</Sts2CompatVersion>
+    <RitsuLibGameVersion Condition="'$(RitsuLibGameVersion)' == ''">$(Sts2CompatVersion)</RitsuLibGameVersion>
+    <DefineConstants Condition="'$(Sts2CompatVersion)' == '0.113.0'">$(DefineConstants);STS2_0113</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>

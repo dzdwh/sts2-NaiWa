@@ -11,11 +11,13 @@ Contributions are welcome! Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 - Use **NaiWa**, not **Milk Frog**, for the character's name.
 - Fork the repository, edit the English JSON files, and open a pull request. No direct repository write access is needed.
 
+Thanks to [Catzzadilla](https://github.com/Catzzadilla) for contributing English translations.
+
 ## Source layout
 
 | Directory | Purpose |
 | --- | --- |
-| `mod/naiwa/` | Current game-version implementation (0.111.0) |
+| `mod/naiwa/` | Beta game-version implementation (0.113.0) |
 | `mod/naiwa_loader/` | Cross-platform, version-selecting DLL loader |
 | `variants/0.107.1/mod/naiwa/` | Compatibility implementation for game version 0.107.1 |
 | `scripts/` | Dependency-free localization validation |
@@ -32,7 +34,7 @@ dotnet build mod/naiwa_loader/naiwa_loader.csproj -c Release -p:Sts2DataDir="PAT
 dotnet build variants/0.107.1/mod/naiwa/naiwa.csproj -c Release -p:Sts2DataDir="PATH_TO_0.107_GAME_ASSEMBLIES" -p:RitsuLibRoot="PATH_TO_RITSULIB_INSTALLATION"
 ```
 
-The loader is installed as `mods/naiwa/naiwa.dll`; gameplay DLLs are installed under `mods/naiwa/lib/<game-version>/naiwa.dll`. Do not overwrite the loader with a gameplay DLL.
+The loader is installed as `mods/naiwa/naiwa.dll`; gameplay DLLs are installed under `mods/naiwa/lib/beta/naiwa.dll` and `mods/naiwa/lib/release/naiwa.dll`. Do not overwrite the loader with a gameplay DLL.
 
 Godot scene definitions retain their original resource references. Binary artwork, Spine skeleton/atlas data, audio/video, exported PCK files, editor plugins and third-party binaries are intentionally not included in this source-only publication. Therefore this checkout alone is not a complete PCK-export asset bundle. Translation work does not require those assets or a local game build.
 

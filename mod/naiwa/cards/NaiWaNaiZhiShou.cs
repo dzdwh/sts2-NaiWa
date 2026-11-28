@@ -27,8 +27,12 @@ public sealed class NaiWaNaiZhiShou : CardModel
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
+#if STS2_0113
+        await CreatureCmd.LoseMaxHp(choiceContext, Owner.Creature, DynamicVars.MaxHp.BaseValue, this);
+#else
         await CreatureCmd.LoseMaxHp(
             choiceContext, Owner.Creature, DynamicVars.MaxHp.BaseValue, isFromCard: true);
+#endif
         await CreatureCmd.TriggerAnim(Owner.Creature, "Attack", Owner.Character.AttackAnimDelay);
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
             .FromCard(this, cardPlay)

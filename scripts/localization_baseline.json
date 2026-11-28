@@ -547,9 +547,77 @@
     "NAI_WA.pronounObject": [],
     "NAI_WA.pronounPossessive": [],
     "NAI_WA.possessiveAdjective": [],
-    "NAI_WA.unlockText": [],
+    "NAI_WA.unlockText": [
+      "Prerequisite"
+    ],
     "NAI_WA.banter.alive.endTurnPing": [],
     "NAI_WA.banter.dead.endTurnPing": []
+  },
+  "epochs.json": {
+    "STORY_NAIWA": [],
+    "NAI_WA1_EPOCH.title": [],
+    "NAI_WA1_EPOCH.unlock": [],
+    "NAI_WA1_EPOCH.description": [],
+    "NAI_WA1_EPOCH.unlockInfo": [
+      "IsRevealed",
+      "IsRevealed"
+    ],
+    "NAI_WA1_EPOCH.unlockText": [],
+    "NAI_WA2_EPOCH.title": [],
+    "NAI_WA2_EPOCH.description": [],
+    "NAI_WA2_EPOCH.unlockInfo": [
+      "IsRevealed",
+      "IsRevealed"
+    ],
+    "NAI_WA3_EPOCH.title": [],
+    "NAI_WA3_EPOCH.description": [],
+    "NAI_WA3_EPOCH.unlockInfo": [
+      "IsRevealed",
+      "IsRevealed"
+    ],
+    "NAI_WA4_EPOCH.title": [],
+    "NAI_WA4_EPOCH.description": [],
+    "NAI_WA4_EPOCH.unlockInfo": [
+      "IsRevealed",
+      "IsRevealed"
+    ],
+    "NAI_WA5_EPOCH.title": [],
+    "NAI_WA5_EPOCH.description": [],
+    "NAI_WA5_EPOCH.unlockInfo": [
+      "IsRevealed",
+      "IsRevealed"
+    ],
+    "NAI_WA5_EPOCH.unlock": [],
+    "NAI_WA5_EPOCH.unlockText": [
+      "Card"
+    ],
+    "NAI_WA6_EPOCH.title": [],
+    "NAI_WA6_EPOCH.description": [],
+    "NAI_WA6_EPOCH.unlockInfo": [
+      "IsRevealed",
+      "IsRevealed"
+    ],
+    "NAI_WA6_EPOCH.unlockText": [
+      "Card"
+    ],
+    "NAI_WA7_EPOCH.title": [],
+    "NAI_WA7_EPOCH.description": [],
+    "NAI_WA7_EPOCH.unlockInfo": [
+      "IsRevealed",
+      "IsRevealed"
+    ],
+    "NAI_WA7_EPOCH.unlockText": [
+      "Card"
+    ],
+    "NAI_WA8_EPOCH.title": [],
+    "NAI_WA8_EPOCH.description": [],
+    "NAI_WA8_EPOCH.unlockInfo": [
+      "IsRevealed",
+      "IsRevealed"
+    ],
+    "NAI_WA8_EPOCH.unlockText": [
+      "Card"
+    ]
   },
   "events.json": {
     "SHI_KONG_LIE_XI.title": [],

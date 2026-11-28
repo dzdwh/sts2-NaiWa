@@ -11,6 +11,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Logging;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Monsters;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.ValueProps;
@@ -60,6 +61,7 @@ public sealed class NaiWaZhongBin : CardModel
     private static bool IsLargeMonster(NCreature node)
     {
         if (node?.Visuals == null) return false;
+        if (IsSharedCrabVisual(node.Entity)) return true;
         // 玩家角色的 Bounds 也可能达到大型怪物阈值（奶蛙正好是 300），
         // 但大笑替身应始终按普通玩家尺寸显示。
         if (node.Entity?.Player != null) return false;
@@ -98,10 +100,34 @@ public sealed class NaiWaZhongBin : CardModel
         }
     }
 
-    private static async Task LaughOne(Creature creature, NCombatRoom room, Resource laughSkel,
+    internal static bool IsSharedCrabVisual(Creature? creature)
+        => creature?.Monster is Crusher or Rocket;
+
+    private static Node2D? GetLaughVisuals(NCombatRoom? room, Creature creature)
+    {
+        // Crusher/Rocket have invisible placeholder sprites. Their actual common
+        // skeleton is hosted by the encounter background, outside both NCreatures.
+        if (IsSharedCrabVisual(creature))
+        {
+            var crab = room?.Background?.GetNodeOrNull<Node2D>("%KaiserCrab");
+            var sharedVisuals = crab?.GetNodeOrNull<Node2D>("Visuals");
+            if (sharedVisuals != null) return sharedVisuals;
+        }
+        var visuals = room?.GetCreatureNode(creature)?.Visuals;
+        return visuals?.GetNodeOrNull<Sprite2D>("Sprite")
+            ?? visuals?.GetNodeOrNull<Node2D>("%Visuals");
+    }
+
+    private static async Task LaughOne(PlayerChoiceContext ctx, Creature creature, NCombatRoom? room, Resource? laughSkel,
         Creature? laughSource, bool mirrored)
     {
-        var node = room.GetCreatureNode(creature);
+        // Gameplay must not depend on a client's visual resources or node lifetime.
+        if (laughSource != null && !NaiWaTianXiaWuShuangPower.IsActive(laughSource))
+        {
+            await LaughTracker.RecordLaugh(ctx, creature);
+            await NaiRiKuiPower.OnAnyLaugh(creature);
+        }
+        var node = room?.GetCreatureNode(creature);
         if (node?.Visuals == null) return;
 
         // Minions: the visible content is a Sprite2D direct child of the
@@ -118,26 +144,19 @@ public sealed class NaiWaZhongBin : CardModel
         }
         else if (isLarge)
         {
-            targetVisuals = node.Visuals.GetNodeOrNull<Node2D>("%Visuals");
+            targetVisuals = GetLaughVisuals(room, creature);
             if (targetVisuals == null) return;
             scale = 2.0f;
         }
         else
         {
-            targetVisuals = node.Visuals.GetNodeOrNull<Node2D>("%Visuals");
+            targetVisuals = GetLaughVisuals(room, creature);
             if (targetVisuals == null) return;
             scale = 1.05f;
         }
 
-        if (NaiWaSettings.EnableLaughAnim)
+        if (NaiWaSettings.EnableLaughAnim && laughSkel != null)
             _ = SwapAndRestore(targetVisuals, laughSkel, mirrored, scale);
-        if (laughSource != null && !NaiWaTianXiaWuShuangPower.IsActive(laughSource))
-        {
-            LaughTracker.RecordLaugh();
-            // 只把"实际大笑的生物"传给奶日葵：随从/敌人没有奶日葵 power，天然不计数；
-            // 之前传打牌玩家会把随从大笑也算进玩家的奶日葵。
-            await NaiRiKuiPower.OnAnyLaugh(creature);
-        }
         float volume = NaiWaSettings.LaughVolume;
         if (volume > 0f)
         {
@@ -172,14 +191,20 @@ public sealed class NaiWaZhongBin : CardModel
         var laughSkel = ResourceLoader.Load<Resource>(
             "res://animations/vfx/laugh/naiwa_laugh_skel_data.tres");
         var room = NCombatRoom.Instance;
-        if (laughSkel == null || room == null) return;
 
         try
         {
             foreach (var ally in combatState.Allies.Where(a => a.IsAlive && a.PetOwner == null))
             {
-                var node = room.GetCreatureNode(ally);
-                var visuals = node?.Visuals?.GetNodeOrNull<Node2D>("%Visuals");
+                if (ally.Player != null)
+                    await NaiWaXiao.TriggerLaughTracking(ctx, ally.Player);
+                else if (!NaiWaTianXiaWuShuangPower.IsActive(ally))
+                {
+                    await LaughTracker.RecordLaugh(ctx, ally);
+                    await NaiRiKuiPower.OnAnyLaugh(ally);
+                }
+                var node = room?.GetCreatureNode(ally);
+                var visuals = GetLaughVisuals(room, ally);
                 if (visuals != null)
                 {
                     bool mirrored = false;
@@ -193,16 +218,8 @@ public sealed class NaiWaZhongBin : CardModel
                         }
                         current = current.GetParent();
                     }
-                    _ = SwapAndRestore(visuals, laughSkel, mirrored, scale: 1.05f);
-                    if (ally.Player != null)
-                    {
-                        await NaiWaXiao.TriggerLaughTracking(ctx, ally.Player);
-                    }
-                    else if (!NaiWaTianXiaWuShuangPower.IsActive(ally))
-                    {
-                        LaughTracker.RecordLaugh();
-                        await NaiRiKuiPower.OnAnyLaugh(ally);
-                    }
+                    if (NaiWaSettings.EnableLaughAnim && laughSkel != null)
+                        _ = SwapAndRestore(visuals, laughSkel, mirrored, scale: 1.05f);
                     var audio = new AudioStreamPlayer
                     {
                         Stream = ResourceLoader.Load<AudioStream>("res://audio/naiwa_laugh.mp3")
@@ -220,12 +237,12 @@ public sealed class NaiWaZhongBin : CardModel
 
             foreach (var ally in combatState.Allies.Where(a => a.IsAlive && a.PetOwner != null))
             {
-                await LaughOne(ally, room, laughSkel, sourceCreature, mirrored: false);
+                await LaughOne(ctx, ally, room, laughSkel, sourceCreature, mirrored: false);
                 await Task.Delay(500);
             }
             foreach (var enemy in combatState.Enemies.Where(e => e.IsAlive))
             {
-                await LaughOne(enemy, room, laughSkel, sourceCreature, mirrored: true);
+                await LaughOne(ctx, enemy, room, laughSkel, sourceCreature, mirrored: true);
                 await Task.Delay(500);
             }
         }
@@ -247,7 +264,6 @@ public sealed class NaiWaZhongBin : CardModel
         var laughSkel = ResourceLoader.Load<Resource>(
             "res://animations/vfx/laugh/naiwa_laugh_skel_data.tres");
         var room = NCombatRoom.Instance;
-        if (laughSkel == null || room == null) return;
 
         try
         {
@@ -266,8 +282,9 @@ public sealed class NaiWaZhongBin : CardModel
             laughTargets.AddRange(enemies.Select(enemy => (enemy, true)));
 
             // 纯视觉先在同一帧全部启动；不在生物之间插入 Delay/await。
-            foreach (var (creature, mirrored) in laughTargets)
-                StartLaughVisualAndAudio(creature, room, laughSkel, mirrored);
+            if (room != null && laughSkel != null)
+                foreach (var (creature, mirrored) in laughTargets)
+                    StartLaughVisualAndAudio(creature, room, laughSkel, mirrored);
 
             // 状态修改仍按固定列表顺序 await，保证联机锁步结果一致。
             foreach (var ally in regularAllies)
@@ -278,7 +295,7 @@ public sealed class NaiWaZhongBin : CardModel
                 }
                 else if (!NaiWaTianXiaWuShuangPower.IsActive(ally))
                 {
-                    LaughTracker.RecordLaugh();
+                    await LaughTracker.RecordLaugh(ctx, ally);
                     await NaiRiKuiPower.OnAnyLaugh(ally);
                 }
             }
@@ -288,7 +305,7 @@ public sealed class NaiWaZhongBin : CardModel
             {
                 foreach (var creature in pets.Concat(enemies))
                 {
-                    LaughTracker.RecordLaugh();
+                    await LaughTracker.RecordLaugh(ctx, creature);
                     await NaiRiKuiPower.OnAnyLaugh(creature);
                 }
             }
@@ -299,9 +316,9 @@ public sealed class NaiWaZhongBin : CardModel
         }
     }
 
-    private static bool IsCreatureVisualMirrored(NCombatRoom room, Creature creature)
+    private static bool IsCreatureVisualMirrored(NCombatRoom? room, Creature creature)
     {
-        var visuals = room.GetCreatureNode(creature)?.Visuals?.GetNodeOrNull<Node2D>("%Visuals");
+        var visuals = GetLaughVisuals(room, creature);
         var current = (Node?)visuals;
         while (current != null)
         {
@@ -320,7 +337,7 @@ public sealed class NaiWaZhongBin : CardModel
 
         var sprite = node.Visuals.GetNodeOrNull<Sprite2D>("Sprite");
         bool isLarge = IsLargeMonster(node);
-        Node2D? targetVisuals = sprite ?? node.Visuals.GetNodeOrNull<Node2D>("%Visuals");
+        Node2D? targetVisuals = GetLaughVisuals(room, creature);
         if (targetVisuals == null) return;
 
         float scale = sprite != null ? 0.5f : isLarge ? 2.0f : 1.05f;
@@ -357,10 +374,9 @@ public sealed class NaiWaZhongBin : CardModel
         var laughSkel = ResourceLoader.Load<Resource>(
             "res://animations/vfx/laugh/naiwa_laugh_skel_data.tres");
         var room = NCombatRoom.Instance;
-        if (laughSkel == null || room == null) return;
         foreach (var enemy in combatState.Enemies.Where(e => e.IsAlive))
         {
-            await LaughOne(enemy, room, laughSkel, cardPlay.Card.Owner?.Creature, mirrored: true);
+            await LaughOne(ctx, enemy, room, laughSkel, cardPlay.Card.Owner?.Creature, mirrored: true);
             await Task.Delay(500);
         }
     }
@@ -378,7 +394,7 @@ public sealed class NaiWaZhongBin : CardModel
         if (room == null) return;
         var node = room.GetCreatureNode(enemy);
         if (node == null) return;
-        var visuals = node.Visuals?.GetNodeOrNull<Node2D>("%Visuals");
+        var visuals = GetLaughVisuals(room, enemy);
         if (visuals == null) return;
 
         if (enableAnim && laughSkel != null)

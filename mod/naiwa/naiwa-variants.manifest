@@ -3,12 +3,12 @@
   "variants": [
     {
       "compatTarget": "0.107.1",
-      "directory": "lib/0.107.1",
+      "directory": "lib/release",
       "assembly": "naiwa.dll"
     },
     {
-      "compatTarget": "0.111.0",
-      "directory": "lib/0.111.0",
+      "compatTarget": "0.113.0",
+      "directory": "lib/beta",
       "assembly": "naiwa.dll"
     }
   ]

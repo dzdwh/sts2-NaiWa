@@ -641,24 +641,50 @@ public static class NaiWaRestSiteSpritePatch
 		{
 			if (__instance.Player?.Character is not NaiWa) return;
 
-			// Hide all Spine child nodes (Ironclad's animated bones)
+			_restTex ??= GD.Load<Texture2D>("res://images/rest_site/nai_wa_rest_site.png");
+			if (_restTex == null) return;
+
+			var controlRoot = __instance.GetNode<Control>("ControlRoot");
+			ConfigureVisuals(controlRoot, __instance.Hitbox,
+				__instance.GetNode<Control>("%SelectionReticle"), _restTex);
+
+			// Hide only the original artwork; keep targeting controls and other UI intact.
 			foreach (var child in __instance.GetChildren())
 			{
-				if (child is Node2D n2d)
+				if (child is Node2D n2d && child.GetClass() == "SpineSprite")
 					n2d.Visible = false;
 			}
+		}
+		catch (Exception) { /* Act 4 or other unexpected state */ }
+	}
 
-			// Add static NaiWa sprite on top
-		_restTex ??= GD.Load<Texture2D>("res://images/rest_site/nai_wa_rest_site.png");
-		if (_restTex == null) return;
-		var sprite = new Sprite2D();
-		sprite.Texture = _restTex;
+	internal static void ConfigureVisuals(Control controlRoot, Control hitbox,
+		Control selectionReticle, Texture2D texture)
+	{
+		var sprite = controlRoot.GetNodeOrNull<Sprite2D>("NaiWaRestSprite");
+		if (sprite == null)
+		{
+			sprite = new Sprite2D { Name = "NaiWaRestSprite" };
+			// FlipX mirrors ControlRoot, so the art and the target must share this parent.
+			controlRoot.AddChild(sprite);
+			controlRoot.MoveChild(sprite, 0);
+		}
+		sprite.Texture = texture;
 		sprite.Position = new Vector2(-134, -361);
 		sprite.Scale = new Vector2(0.35f, 0.35f);
 		sprite.Centered = false;
-			__instance.AddChild(sprite);
-		}
-		catch (Exception) { /* Act 4 or other unexpected state */ }
+
+		var bounds = new Rect2(sprite.Position, texture.GetSize() * sprite.Scale);
+		SetTargetBounds(hitbox, bounds);
+		SetTargetBounds(selectionReticle, bounds);
+	}
+
+	private static void SetTargetBounds(Control control, Rect2 bounds)
+	{
+		control.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
+		control.Position = bounds.Position;
+		control.Size = bounds.Size;
+		control.PivotOffset = bounds.Size / 2f;
 	}
 }
 

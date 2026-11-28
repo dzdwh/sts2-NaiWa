@@ -84,7 +84,7 @@ public sealed class NaiWaXiao : CardModel
                 await NaiWaTianXiaWuShuangPower.OnLaughBlocked(player);
                 return false;
             }
-            LaughTracker.RecordLaugh();
+            await LaughTracker.RecordLaugh(choiceContext, player.Creature);
             LaughTracker.RecordPlayerLaugh(player);
             await NaiRiKuiPower.OnAnyLaugh(player.Creature);
             await NaiWaShiJiePower.OnAnyLaugh(choiceContext, player);

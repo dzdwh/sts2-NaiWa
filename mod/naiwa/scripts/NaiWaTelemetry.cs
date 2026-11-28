@@ -21,7 +21,7 @@ namespace NaiWa.scripts;
 public static class NaiWaTelemetry
 {
     // token 走查询参数（RitsuLib 的 HttpJsonTelemetryAdapter 只接受 URL，不支持自定义 header）
-    private const string Endpoint = ""; // Public builds do not send telemetry.
+    private const string Endpoint = "";
     private const string ApplicantId = "naiwa";
 
     private static ITelemetryClient? _client;
@@ -48,7 +48,7 @@ public static class NaiWaTelemetry
             });
             _client = RitsuLibFramework.GetTelemetryClient(ApplicantId);
             ApplyCardPickPatch();
-            Log.Info("[NaiWaTelemetry] initialized");
+            Log.Info($"[NaiWaTelemetry] initialized, endpoint={Endpoint}");
         }
         catch (Exception ex)
         {

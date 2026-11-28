@@ -167,7 +167,6 @@ public sealed class NaiWaTangHua : CardModel
         foreach (var card in cards)
         {
             await CardCmd.Exhaust(ctx, card);
-            CountGainLoss(player);
             // 清醒：糖化被移除时，从消耗堆回到手牌
             var qingXingCards = player.PlayerCombatState.ExhaustPile.Cards
                 .Where(c => c is NaiWaQingXing)
@@ -195,9 +194,38 @@ public sealed class NaiWaTangHua : CardModel
 
     private async Task ApplyExhaustEffects(PlayerChoiceContext choiceContext)
     {
+        CountGainLoss(base.Owner);
         await PowerCmd.Apply<NaiWaTangFenPower>(choiceContext, base.Owner.Creature, 5, base.Owner.Creature, this);
         // 抽象主义：每消耗1张糖化，对随机敌人造成伤害
         await NaiWaChouXiangPower.OnTangHuaExhausted(choiceContext, base.Owner);
+    }
+
+#if STS2_0113
+    protected override void AfterThisWasTransformedIntoInternal(CardModel card)
+    {
+        base.AfterThisWasTransformedIntoInternal(card);
+#else
+    public override void AfterTransformedFrom()
+    {
+        base.AfterTransformedFrom();
+#endif
+        if (Owner?.Creature.CombatState != null)
+            CountGainLoss(Owner);
+        // A transformation loses the status, but is not an exhaust: no sugar or exhaust effects.
+    }
+
+#if STS2_0113
+    public override void AfterThisWasTransformedFrom(CardModel card)
+    {
+        base.AfterThisWasTransformedFrom(card);
+#else
+    public override void AfterTransformedTo()
+    {
+        base.AfterTransformedTo();
+#endif
+        if (Owner?.Creature.CombatState == null) return;
+        CountGainLoss(Owner);
+        _gainedThisTurn[Owner] = (Owner.PlayerCombatState?.TurnNumber ?? 0, true);
     }
 
     protected override Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)

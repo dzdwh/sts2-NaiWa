@@ -76,7 +76,11 @@ public sealed class NaiWaNaiWangShuiJing : EventModel
 		}
 		// 失去 100 金币，获得随机遗物
 		await PlayerCmd.LoseGold(100, Owner, MegaCrit.Sts2.Core.Entities.Gold.GoldLossType.Spent);
+#if STS2_0113
+		var relic = RelicFactory.PullNextRelicFromFront(Owner, Rng).ToMutable();
+#else
 		var relic = RelicFactory.PullNextRelicFromFront(Owner).ToMutable();
+#endif
 		await RelicCmd.Obtain(relic, Owner);
 		SetEventFinished(L10NLookup("NAI_WA_NAI_WANG_SHUI_JING.pages.PAY.description"));
 	}

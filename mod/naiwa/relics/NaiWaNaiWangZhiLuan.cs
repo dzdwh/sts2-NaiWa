@@ -352,7 +352,7 @@ public sealed class NaiWaNaiWangZhiLuan : RelicModel
 
         // 开发期回退：Godot 尚未导入新资源时，允许本机直接预览生成的手绘边框。
         var image = Image.LoadFromFile(
-            @"E:\Engineering\sljt\mod\naiwa\images\ui\nai_zhi_ke_popup_frame.png");
+            "res://images/ui/nai_zhi_ke_popup_frame.png");
         return image == null ? null : ImageTexture.CreateFromImage(image);
     }
 
@@ -363,7 +363,7 @@ public sealed class NaiWaNaiWangZhiLuan : RelicModel
         if (texture != null) return texture;
 
         // 开发期回退同样读取用户原图，保证本机预览与 PCK 内资源完全一致。
-        var image = Image.LoadFromFile(@"E:\Engineering\sljt\sucai\遗物\bnzn.png");
+        var image = Image.LoadFromFile("res://images/ui/nai_wang_zhi_luan_emblem.png");
         return image == null ? null : ImageTexture.CreateFromImage(image);
     }
 
@@ -373,7 +373,7 @@ public sealed class NaiWaNaiWangZhiLuan : RelicModel
         if (texture != null) return texture;
 
         // 开发期回退：PCK 未导出时直接加载源图（发布走 res://）
-        var image = Image.LoadFromFile(@"E:\Engineering\sljt\sucai\背景图\naizhike.png");
+        var image = Image.LoadFromFile("res://images/rooms/naizhike.png");
         return image == null ? null : ImageTexture.CreateFromImage(image);
     }
 

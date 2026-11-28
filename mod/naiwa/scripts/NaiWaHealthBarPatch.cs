@@ -25,7 +25,11 @@ public class NaiWaMinionAddCreaturePatch
         {
             if (pet.Monster is not MinionModel) continue;
             if (pet.IsAlive)
+#if STS2_0113
+                __instance.GetCreatureNode(pet)?.SetIsInteractable(true, true);
+#else
                 __instance.GetCreatureNode(pet)?.ToggleIsInteractable(true);
+#endif
             MinionLayout.Apply(pet);
         }
     }

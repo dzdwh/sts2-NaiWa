@@ -1,5 +1,6 @@
 #if !TOOLS
 using HarmonyLib;
+using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Characters;
 using MegaCrit.Sts2.Core.Nodes.Screens.Timeline;
@@ -137,7 +138,11 @@ internal static class NaiWaTimelineProgress
         var player = history.Players.Count == 1 ? history.Players[0]
             : history.Players.FirstOrDefault(p => p.Id == localPlayerId);
         return history.Win && !history.WasAbandoned && history.Ascension == 10
+#if STS2_0113
+            && !GameModeHelper.AreAchievementsAndEpochsLockedForHistory(history) && player?.Character == characterId;
+#else
             && !history.GameMode.AreAchievementsAndEpochsLocked() && player?.Character == characterId;
+#endif
     }
 
     internal static bool ReconcileAscensionTenHistory(SaveManager saves)
@@ -237,7 +242,11 @@ public class NaiWaTimelineDefectRunPatch
     [HarmonyPostfix]
     static void Postfix(ProgressSaveManager __instance, SerializableRun serializableRun)
     {
+#if STS2_0113
+        if (GameModeHelper.AreAchievementsAndEpochsLockedForSerializableRun(serializableRun)) return;
+#else
         if (serializableRun.GameMode.AreAchievementsAndEpochsLocked()) return;
+#endif
         SerializablePlayer? localPlayer = serializableRun.Players.Count == 1
             ? serializableRun.Players[0]
             : serializableRun.Players.FirstOrDefault(p => p.NetId == PlatformUtil.GetLocalPlayerId(serializableRun.PlatformType));
@@ -259,7 +268,11 @@ public class NaiWaTimelineAscensionRunPatch
     {
         if (!victory || (serializableRun.Ascension != 1 && serializableRun.Ascension != 10)
             || serializablePlayer.CharacterId != ModelDb.Character<Characters.NaiWa>().Id
+#if STS2_0113
+            || GameModeHelper.AreAchievementsAndEpochsLockedForSerializableRun(serializableRun)) return;
+#else
             || serializableRun.GameMode.AreAchievementsAndEpochsLocked()) return;
+#endif
         var obtain = AccessTools.Method(typeof(ProgressSaveManager), "TryObtainEpochPostRun");
         var epoch = serializableRun.Ascension == 10
             ? EpochModel.Get<NaiWaLaughEpoch>() : EpochModel.Get<NaiWaNightSkyEpoch>();

@@ -47,13 +47,21 @@ public sealed class ShiKongLieXi : EventModel
 	private async Task ListenCarefully()
 	{
 		StopBgm();
+#if STS2_0113
+		await CreatureCmd.LoseMaxHp(new ThrowingPlayerChoiceContext(), Owner.Creature, 8, null);
+#else
 		await CreatureCmd.LoseMaxHp(new ThrowingPlayerChoiceContext(), Owner.Creature, 8, false);
+#endif
 		if (Owner?.Character is global::NaiWa.Characters.NaiWa)
 			await RelicCmd.Obtain<ShiZuWeiDai>(Owner);
 		else
 		{
 			// 非奶蛙玩家获得随机遗物
+#if STS2_0113
+			var relic = RelicFactory.PullNextRelicFromFront(Owner, Rng).ToMutable();
+#else
 			var relic = RelicFactory.PullNextRelicFromFront(Owner).ToMutable();
+#endif
 			await RelicCmd.Obtain(relic, Owner);
 		}
 		SetEventFinished(L10NLookup("SHI_KONG_LIE_XI.pages.CAREFULLY.description"));

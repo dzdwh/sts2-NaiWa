@@ -116,9 +116,15 @@ public sealed class NaiWaJingTankPower : NaiWaMinionPowerBase
     }
 
     /// <summary>奶鲸死亡：立即放出被吞召唤物（防止随从消失）。</summary>
+#if STS2_0113
+    public override async Task AfterDeath(PlayerChoiceContext choiceContext, Creature creature, CardModel? source, bool wasRemovalPrevented, float deathAnimLength)
+    {
+        await base.AfterDeath(choiceContext, creature, source, wasRemovalPrevented, deathAnimLength);
+#else
     public override async Task AfterDeath(PlayerChoiceContext choiceContext, Creature creature, bool wasRemovalPrevented, float deathAnimLength)
     {
         await base.AfterDeath(choiceContext, creature, wasRemovalPrevented, deathAnimLength);
+#endif
         if (creature != base.Owner) return;
         await ReleaseAll();
     }

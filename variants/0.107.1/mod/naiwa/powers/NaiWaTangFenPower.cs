@@ -176,6 +176,7 @@ public sealed class NaiWaTangFenPower : PowerModel
         if (threshold > 0 && progress >= threshold)
         {
             _monsterProgress[base.Owner] = 0;
+            await LaughTracker.RecordLaugh(new ThrowingPlayerChoiceContext(), base.Owner);
             NaiWaZhongBin.LaughSingleEnemy(base.Owner);
             base.Owner.StunInternal(_ => Task.CompletedTask, null);
             // 大笑后清空糖分

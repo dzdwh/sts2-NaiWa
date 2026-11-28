@@ -15,7 +15,11 @@ public class NaiWaRandomCharacterRequirementPatch
 {
     static IEnumerable<MethodBase> TargetMethods()
     {
+#if STS2_0113
+        yield return AccessTools.Method(typeof(NCharacterSelectButton), "InitAsRandom");
+#else
         yield return AccessTools.Method(typeof(NCharacterSelectButton), nameof(NCharacterSelectButton.Init));
+#endif
         yield return AccessTools.Method(typeof(NCharacterSelectScreen), "UpdateRandomCharacterVisibility");
     }
 

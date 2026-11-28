@@ -13,7 +13,11 @@ public sealed class NaiWaSufferingEpoch : EpochModel
 
     public override string Id => EpochId;
     public override EpochEra Era => EpochEra.Flourish2;
+#if STS2_0113
+    public override int EraPosition => 3;
+#else
     public override int EraPosition => 2;
+#endif
     public override string StoryId => "NaiWa";
 
     public override EpochModel[] GetTimelineExpansion() => [EpochModel.Get<NaiWaLaughterEpoch>()];

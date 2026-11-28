@@ -1,5 +1,12 @@
 using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using NaiWa.powers;
 
 namespace NaiWa;
 
@@ -10,12 +17,22 @@ namespace NaiWa;
 /// </summary>
 public static class LaughTracker
 {
-    private static int _count;
     private static readonly HashSet<Player> _laughedThisTurn = new();
 
-    public static void RecordLaugh()
+    public static async Task RecordLaugh(PlayerChoiceContext context, Creature creature)
     {
-        _count++;
+        var combat = creature.CombatState;
+        if (combat == null) return;
+        decimal nextCount = GetLaughCount(combat) + 1m;
+        // Store the shared count on player creatures, not on disposable enemies/pets.
+        // Power amounts participate in battle saves and deterministic multiplayer state.
+        foreach (var playerCreature in combat.PlayerCreatures.ToList())
+        {
+            if (!playerCreature.CanReceivePowers) continue;
+            decimal current = playerCreature.GetPower<NaiWaLaughCountPower>()?.Amount ?? 0m;
+            await PowerCmd.Apply<NaiWaLaughCountPower>(context, playerCreature,
+                nextCount - current, null, null, silent: true);
+        }
     }
 
     /// <summary>Record that a specific player laughed this turn.</summary>
@@ -30,17 +47,17 @@ public static class LaughTracker
         return _laughedThisTurn.Contains(player);
     }
 
-    public static int GetLaughCount() => _count;
+    public static decimal GetLaughCount(ICombatState? combat)
+        => combat?.PlayerCreatures.Select(c => c.GetPower<NaiWaLaughCountPower>()?.Amount ?? 0m)
+            .DefaultIfEmpty(0m).Max() ?? 0m;
 
     public static void ClearCombat()
     {
-        _count = 0;
         _laughedThisTurn.Clear();
     }
 
     public static void ClearForNewCombat()
     {
-        _count = 0;
         _laughedThisTurn.Clear();
     }
 
