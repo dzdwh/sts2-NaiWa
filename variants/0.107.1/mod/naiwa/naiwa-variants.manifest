@@ -7,7 +7,7 @@
       "assembly": "naiwa.dll"
     },
     {
-      "compatTarget": "0.113.0",
+      "compatTarget": "0.115.0",
       "directory": "lib/beta",
       "assembly": "naiwa.dll"
     }

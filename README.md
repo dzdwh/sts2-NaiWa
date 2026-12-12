@@ -17,7 +17,7 @@ Thanks to [Catzzadilla](https://github.com/Catzzadilla) for contributing English
 
 | Directory | Purpose |
 | --- | --- |
-| `mod/naiwa/` | Beta game-version implementation (0.113.0) |
+| `mod/naiwa/` | Beta game-version implementation (0.115.0) |
 | `mod/naiwa_loader/` | Cross-platform, version-selecting DLL loader |
 | `variants/0.107.1/mod/naiwa/` | Compatibility implementation for game version 0.107.1 |
 | `scripts/` | Dependency-free localization validation |

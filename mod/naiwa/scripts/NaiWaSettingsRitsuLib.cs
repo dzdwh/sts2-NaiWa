@@ -1,4 +1,3 @@
-#if !TOOLS
 using System;
 using System.Collections.Generic;
 using MegaCrit.Sts2.Core.Logging;
@@ -125,4 +124,3 @@ public static class NaiWaSettingsRitsuLib
         public void Save() => _inner.Save();
     }
 }
-#endif

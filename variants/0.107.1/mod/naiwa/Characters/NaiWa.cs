@@ -129,7 +129,9 @@ public static class NaiWaCombatStart
 		cards.NaiWaTangHua.ClearForNewCombat();
 		// 遥测延迟到战斗开始初始化：RitsuLib 主 DLL 在 mod Init 之后才加载，
 		// 战斗开始时必然就绪（未安装则静默跳过）
+#if !TOOLS
 		scripts.NaiWaTelemetry.Initialize();
+#endif
 	}
 }
 
@@ -220,6 +222,7 @@ public static class NaiWaPatchAdd
 	}
 }
 
+#if !TOOLS
 [HarmonyPatch(typeof(UnlockState), nameof(UnlockState.Characters), MethodType.Getter)]
 public static class NaiWaUnlockPatch
 {
@@ -285,6 +288,7 @@ public static class FixNaiWaEpochCrash
 		return false;
 	}
 }
+#endif
 
 // === Register custom event (时空裂隙, 仅第一层密�? ===
 [HarmonyPatch(typeof(Underdocks), "AllEvents", MethodType.Getter)]
@@ -303,21 +307,11 @@ public static class ShiKongBgmPatch
 {
 	static void Postfix()
 	{
-		var old = global::NaiWa.Events.ShiKongLieXi.CurrentBgm;
-		if (old != null && GodotObject.IsInstanceValid(old)) { old.Stop(); old.QueueFree(); }
-		// Attach to current scene so BGM stops when scene changes
-		var currentScene = ((SceneTree)Engine.GetMainLoop()).CurrentScene;
-		if (currentScene == null) return;
-		var bgm = new AudioStreamPlayer();
-		bgm.Stream = ResourceLoader.Load<AudioStream>("res://audio/shikong_bgm.ogg");
-		bgm.Finished += () =>
-		{
-			if (GodotObject.IsInstanceValid(bgm))
-				bgm.Play(); // loop
-		};
-		currentScene.AddChild(bgm);
-		bgm.Play();
-		global::NaiWa.Events.ShiKongLieXi.CurrentBgm = bgm;
+		global::NaiWa.Events.ShiKongLieXi.StopBgm();
+		var parent = (Node?)MegaCrit.Sts2.Core.Nodes.Rooms.NEventRoom.Instance
+			?? ((SceneTree)Engine.GetMainLoop()).CurrentScene;
+		global::NaiWa.Events.ShiKongLieXi.CurrentBgm =
+			global::NaiWa.scripts.NaiWaSceneMusic.Play(parent, "res://audio/shikong_bgm.ogg", loop: true);
 	}
 }
 

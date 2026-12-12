@@ -43,7 +43,7 @@ internal static class NaiWaTimelineProgress
 
         // Previously completed Defect runs also qualify; do not require replaying one.
         var defectStats = progress.GetStatsForCharacter(ModelDb.Character<Defect>().Id);
-        if (defectStats != null && (defectStats.TotalWins > 0 || defectStats.TotalLosses > 0)
+        if (defectStats != null && HasCompletedRun(defectStats)
             && !progress.IsEpochObtained(NaiWaBirthEpoch.EpochId))
         {
             progress.ObtainEpoch(NaiWaBirthEpoch.EpochId);
@@ -188,7 +188,7 @@ internal static class NaiWaTimelineProgress
     {
         var id = ModelDb.Character<Characters.NaiWa>().Id;
         var stats = progress.GetStatsForCharacter(id);
-        if (stats != null && (stats.TotalWins > 0 || stats.MaxAscension > 0)) return true;
+        if (stats != null && (HasStandardWin(stats) || stats.MaxAscension > 0)) return true;
         var bosses = ModelDb.ActsByIndex[actIndex].SelectMany(a => a.AllBossEncounters).Select(e => e.Id).ToHashSet();
         return progress.EncounterStats.Values.Any(e => bosses.Contains(e.Id)
             && e.FightStats.Any(f => f.Character == id && f.Wins > 0));
@@ -197,8 +197,31 @@ internal static class NaiWaTimelineProgress
     internal static bool HasLegacyNaiWaHistory(ProgressState progress, ModelId id)
     {
         var stats = progress.GetStatsForCharacter(id);
-        return (stats != null && (stats.TotalWins > 0 || stats.TotalLosses > 0 || stats.Playtime > 0 || stats.MaxAscension > 0))
+        return (stats != null && (HasCompletedRun(stats) || stats.Playtime > 0 || stats.MaxAscension > 0))
             || progress.EncounterStats.Values.Any(e => e.FightStats.Any(f => f.Character == id && (f.Wins > 0 || f.Losses > 0)));
+    }
+
+    private static bool HasStandardWin(CharacterStats stats)
+    {
+#if STS2_0115
+        // A shorter mode's win cannot substitute for each act's boss record.
+        return stats.StandardStats.TotalWins > 0 || stats.StandardStatsMultiplayer.TotalWins > 0;
+#else
+        return stats.TotalWins > 0;
+#endif
+    }
+
+    private static bool HasCompletedRun(CharacterStats stats)
+    {
+#if STS2_0115
+        return HasResult(stats.StandardStats) || HasResult(stats.StandardStatsMultiplayer)
+            || HasResult(stats.BlitzStats) || HasResult(stats.BlitzStatsMultiplayer)
+            || HasResult(stats.DreadStats) || HasResult(stats.DreadStatsMultiplayer);
+
+        static bool HasResult(CharacterModeStats mode) => mode.TotalWins > 0 || mode.TotalLosses > 0;
+#else
+        return stats.TotalWins > 0 || stats.TotalLosses > 0;
+#endif
     }
 }
 

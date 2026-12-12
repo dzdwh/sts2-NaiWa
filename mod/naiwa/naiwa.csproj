@@ -5,43 +5,48 @@
     <LangVersion>13.0</LangVersion>
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Sts2CompatVersion Condition="'$(Sts2CompatVersion)' == ''">0.113.0</Sts2CompatVersion>
+    <NaiWaCopyReferences>false</NaiWaCopyReferences>
+    <NaiWaCopyReferences Condition="'$(Configuration)' == 'Debug'">true</NaiWaCopyReferences>
+    <Sts2CompatVersion Condition="'$(Sts2CompatVersion)' == ''">0.115.0</Sts2CompatVersion>
+    <!-- RitsuLib 0.6.19 selects its 0.114.0 runtime on game 0.115.0. -->
+    <RitsuLibGameVersion Condition="'$(RitsuLibGameVersion)' == '' And '$(Sts2CompatVersion)' == '0.115.0'">0.114.0</RitsuLibGameVersion>
     <RitsuLibGameVersion Condition="'$(RitsuLibGameVersion)' == ''">$(Sts2CompatVersion)</RitsuLibGameVersion>
-    <DefineConstants Condition="'$(Sts2CompatVersion)' == '0.113.0'">$(DefineConstants);STS2_0113</DefineConstants>
+    <DefineConstants Condition="'$(Sts2CompatVersion)' == '0.113.0' Or '$(Sts2CompatVersion)' == '0.115.0'">$(DefineConstants);STS2_0113</DefineConstants>
+    <DefineConstants Condition="'$(Sts2CompatVersion)' == '0.115.0'">$(DefineConstants);STS2_0115</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
     <Reference Include="sts2">
       <HintPath>$(Sts2DataDir)\sts2.dll</HintPath>
-      <Private>false</Private>
+      <Private>$(NaiWaCopyReferences)</Private>
     </Reference>
     <Reference Include="0Harmony">
       <HintPath>$(Sts2DataDir)\0Harmony.dll</HintPath>
-      <Private>false</Private>
+      <Private>$(NaiWaCopyReferences)</Private>
     </Reference>
     <Reference Include="SmartFormat">
       <HintPath>$(Sts2DataDir)\SmartFormat.dll</HintPath>
-      <Private>false</Private>
+      <Private>$(NaiWaCopyReferences)</Private>
     </Reference>
     <Reference Include="STS2-RitsuLib">
       <HintPath>$(RitsuLibRoot)\compat\$(RitsuLibGameVersion)\STS2-RitsuLib.dll</HintPath>
-      <Private>false</Private>
+      <Private>$(NaiWaCopyReferences)</Private>
     </Reference>
     <Reference Include="STS2-RitsuLib.Runtime">
       <HintPath>$(RitsuLibRoot)\compat\$(RitsuLibGameVersion)\STS2-RitsuLib.Runtime.dll</HintPath>
-      <Private>false</Private>
+      <Private>$(NaiWaCopyReferences)</Private>
     </Reference>
     <Reference Include="STS2-RitsuLib.Shared">
       <HintPath>$(RitsuLibRoot)\shared\STS2-RitsuLib.Shared.dll</HintPath>
-      <Private>false</Private>
+      <Private>$(NaiWaCopyReferences)</Private>
     </Reference>
     <Reference Include="STS2-RitsuLib.Settings">
       <HintPath>$(RitsuLibRoot)\shared\STS2-RitsuLib.Settings.dll</HintPath>
-      <Private>false</Private>
+      <Private>$(NaiWaCopyReferences)</Private>
     </Reference>
     <Reference Include="STS2-RitsuLib.Ui">
       <HintPath>$(RitsuLibRoot)\shared\STS2-RitsuLib.Ui.dll</HintPath>
-      <Private>false</Private>
+      <Private>$(NaiWaCopyReferences)</Private>
     </Reference>
   </ItemGroup>
 </Project>

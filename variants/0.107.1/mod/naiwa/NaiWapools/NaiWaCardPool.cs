@@ -15,6 +15,7 @@ public sealed class NaiWaCardPool : CardPoolModel
 
     private static CardModel[]? _cachedAllCards;
 
+#if !TOOLS
     protected override IEnumerable<CardModel> FilterThroughEpochs(UnlockState unlockState, IEnumerable<CardModel> cards)
     {
         var lockedIds = new HashSet<ModelId>();
@@ -34,6 +35,7 @@ public sealed class NaiWaCardPool : CardPoolModel
             lockedIds.UnionWith(timeline.NaiWaLaughEpoch.Cards.Select(card => card.Id));
         return cards.Where(card => !lockedIds.Contains(card.Id)).ToList();
     }
+#endif
 
     protected override CardModel[] GenerateAllCards()
     {

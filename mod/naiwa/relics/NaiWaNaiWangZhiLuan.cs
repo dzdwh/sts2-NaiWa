@@ -23,6 +23,7 @@ using MegaCrit.Sts2.Core.Runs;
 using MegaCrit.Sts2.Core.Saves.Runs;
 using NaiWa;
 using NaiWa.cards;
+using NaiWa.scripts;
 
 namespace NaiWa.relics;
 
@@ -714,37 +715,14 @@ public sealed class NaiWaNaiWangZhiLuan : RelicModel
         await CardPileCmd.AddGeneratedCardToCombat(handCard, PileType.Hand, base.Owner);
     }
 
-    /// <summary>播放自定义音频（照 NaiWaXiao.TriggerLaugh 的播放模式）。</summary>
-    private Task PlayBgm(string path)
+    private static Task PlayBgm(string path)
     {
-        var stream = ResourceLoader.Load<AudioStream>(path);
-        if (stream == null) return Task.CompletedTask;
-
+        var parent = (Node?)NCombatRoom.Instance ?? (Node?)NEventRoom.Instance
+            ?? NRun.Instance;
         var finished = new TaskCompletionSource();
-        var audioPlayer = new AudioStreamPlayer();
-        audioPlayer.Stream = stream;
-        audioPlayer.Finished += () =>
-        {
-            finished.TrySetResult();
-            if (GodotObject.IsInstanceValid(audioPlayer))
-                audioPlayer.QueueFree();
-        };
-        audioPlayer.TreeExiting += () => finished.TrySetResult();
-
-        var room = NCombatRoom.Instance;
-        if (room != null)
-        {
-            var cn = room.GetCreatureNode(base.Owner.Creature);
-            var parent = cn?.Visuals?.GetNodeOrNull<Node2D>("%Visuals") ?? (Godot.Node)room;
-            parent.AddChild(audioPlayer);
-        }
-        else
-        {
-            ((SceneTree)Godot.Engine.GetMainLoop()).Root.AddChild(audioPlayer);
-        }
-
-        audioPlayer.Play();
-        return finished.Task;
+        return NaiWaSceneMusic.Play(parent, path, onEnded: () => finished.TrySetResult()) == null
+            ? Task.CompletedTask
+            : finished.Task;
     }
 
     /// <summary>奖励过滤：已选"是"后，卡牌奖励不再出现召唤牌。</summary>

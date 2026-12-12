@@ -20,7 +20,7 @@ public sealed class NaiWaTangJiKeDePower : PowerModel
     public override PowerStackType StackType => PowerStackType.Counter;
 
     /// <summary>本回合内受到的伤害 ×2（含非力量伤害，如随从的 Unpowered 伤害）。</summary>
-    public override decimal ModifyDamageMultiplicative(Creature? target, decimal amount, ValueProp props, Creature? dealer, CardModel? cardSource, CardPlay cardPlay)
+    public override decimal ModifyDamageMultiplicative(Creature? target, decimal amount, ValueProp props, Creature? dealer, CardModel? cardSource, CardPlay? cardPlay)
     {
         return target == base.Owner ? 2m : 1m;
     }

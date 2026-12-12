@@ -11,6 +11,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Runs;
 using NaiWa.relics;
+using NaiWa.scripts;
 
 namespace NaiWa.Events;
 
@@ -76,11 +77,8 @@ public sealed class ShiKongLieXi : EventModel
 
 	internal static void StopBgm()
 	{
-		if (CurrentBgm != null && GodotObject.IsInstanceValid(CurrentBgm))
-		{
-			CurrentBgm.Stop();
-			CurrentBgm.QueueFree();
-			CurrentBgm = null;
-		}
+		var bgm = CurrentBgm;
+		CurrentBgm = null;
+		NaiWaSceneMusic.Stop(bgm);
 	}
 }

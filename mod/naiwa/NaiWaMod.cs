@@ -23,8 +23,10 @@ public static class NaiWaMod
         Log.Info("奶蛙 mod 初始化中...");
 
         ScriptManagerBridge.LookupScriptsInAssembly(Assembly.GetExecutingAssembly());
+#if !TOOLS
         scripts.NaiWaCombatSolverCompatibility.Install();
         timeline.NaiWaTimelineRegistry.EnsureRegistered();
+#endif
 
         // Token cards (奶蛙食物、抑制剂、奶王之卵选择牌等) must NOT be in the character card pool,
         // otherwise generic combat card generation (skill/attack/power potions, Discovery, etc.)
@@ -38,11 +40,14 @@ public static class NaiWaMod
         NaiWaWoTaZhiRuWaPower.Initialize();
 
         // Telemetry（依赖 RitsuLib；强类型引用由 JIT 自动加载）
+#if !TOOLS
         scripts.NaiWaTelemetry.Initialize();
+#endif
 
         // 设置（大笑动画/音量）迁到 RitsuLib 设置框架（UI + 持久化都在 RitsuLib）
         scripts.NaiWaSettingsRitsuLib.Register();
 
+#if !TOOLS
         // Register custom localization formatters
         // Must use Harmony Postfix: LocManager.LoadLocFormatters creates a new SmartFormatter
         // AFTER mod Init, which would discard our registration.
@@ -51,6 +56,7 @@ public static class NaiWaMod
             typeof(LocManager).GetMethod("LoadLocFormatters", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance),
             postfix: new HarmonyMethod(typeof(NaiWaDirectionFormatter).GetMethod(nameof(NaiWaDirectionFormatter.OnLocFormattersLoaded), System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)));
         Log.Info("[NaiWa] Patched LoadLocFormatters for NaiWaDirectionFormatter");
+#endif
 
         var harmony = new Harmony("naiwa.character_patch");
         harmony.PatchAll(Assembly.GetExecutingAssembly());
