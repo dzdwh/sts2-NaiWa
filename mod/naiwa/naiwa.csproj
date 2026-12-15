@@ -8,6 +8,8 @@
     <NaiWaCopyReferences>false</NaiWaCopyReferences>
     <NaiWaCopyReferences Condition="'$(Configuration)' == 'Debug'">true</NaiWaCopyReferences>
     <Sts2CompatVersion Condition="'$(Sts2CompatVersion)' == ''">0.115.0</Sts2CompatVersion>
+    <!-- The stable host uses the 0.111.0 RitsuLib API. -->
+    <RitsuLibGameVersion Condition="'$(RitsuLibGameVersion)' == '' And '$(Sts2CompatVersion)' == '0.111.1'">0.111.0</RitsuLibGameVersion>
     <!-- RitsuLib 0.6.19 selects its 0.114.0 runtime on game 0.115.0. -->
     <RitsuLibGameVersion Condition="'$(RitsuLibGameVersion)' == '' And '$(Sts2CompatVersion)' == '0.115.0'">0.114.0</RitsuLibGameVersion>
     <RitsuLibGameVersion Condition="'$(RitsuLibGameVersion)' == ''">$(Sts2CompatVersion)</RitsuLibGameVersion>

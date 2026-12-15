@@ -19,7 +19,7 @@ Thanks to [Catzzadilla](https://github.com/Catzzadilla) for contributing English
 | --- | --- |
 | `mod/naiwa/` | Beta game-version implementation (0.115.0) |
 | `mod/naiwa_loader/` | Cross-platform, version-selecting DLL loader |
-| `variants/0.107.1/mod/naiwa/` | Compatibility implementation for game version 0.107.1 |
+| `variants/0.111.1/mod/naiwa/` | Compatibility implementation for game version 0.111.1 |
 | `scripts/` | Dependency-free localization validation |
 
 This is a clean source snapshot of the development workspace, including current uncommitted mod changes. Private development history is not included. It is not a packaged Steam Workshop release.
@@ -31,7 +31,7 @@ Requirements: .NET 9, Godot .NET 4.5.1, your own legitimately installed Slay the
 ```powershell
 dotnet build mod/naiwa/naiwa.csproj -c Release -p:Sts2DataDir="PATH_TO_MATCHING_GAME_ASSEMBLIES" -p:RitsuLibRoot="PATH_TO_RITSULIB_INSTALLATION"
 dotnet build mod/naiwa_loader/naiwa_loader.csproj -c Release -p:Sts2DataDir="PATH_TO_GAME_ASSEMBLIES"
-dotnet build variants/0.107.1/mod/naiwa/naiwa.csproj -c Release -p:Sts2DataDir="PATH_TO_0.107_GAME_ASSEMBLIES" -p:RitsuLibRoot="PATH_TO_RITSULIB_INSTALLATION"
+dotnet build variants/0.111.1/mod/naiwa/naiwa.csproj -c Release -p:Sts2DataDir="PATH_TO_0.111_GAME_ASSEMBLIES" -p:RitsuLibRoot="PATH_TO_RITSULIB_INSTALLATION"
 ```
 
 The loader is installed as `mods/naiwa/naiwa.dll`; gameplay DLLs are installed under `mods/naiwa/lib/beta/naiwa.dll` and `mods/naiwa/lib/release/naiwa.dll`. Do not overwrite the loader with a gameplay DLL.
